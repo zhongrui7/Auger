@@ -3,9 +3,7 @@ program rcvvaug
   ! **********************************************************
   ! CALCULATE RELATIVISTIC CORE-VALENCE-VALENCE AUGER SPECTRA
   ! **********************************************************
-  !
   ! Preliminary: non-relativistic version by G. Hoermandinger 1988-1989
-  !
   ! written by L. Szunyogh  Oct 1991
   !
   implicit double precision (a-h,o-z)
@@ -29,7 +27,6 @@ program rcvvaug
   dimension p1(n1m,4),p1tot(n1m),p1diag(n1m)
 
   data pi/3.1415926536/,efac/13.606/,tiny/1.0d-5/
-
   !
   !  open i/o files  *****************
   !
@@ -40,28 +37,24 @@ program rcvvaug
   jspect=8
 
   open(unit=in,file='rcvvaug.in')
-
   !
-  ! dos file
+  ! DOS file
   !
   read(in,1) filen
   write(*,1) filen
   open(unit=jdos,file=filen)
-
   !
   ! matrix element file
   !
   read(in,1) filen
   write(*,1) filen
   open(unit=jmat,file=filen)
-
   !
   ! print file
   !
   read(in,1) filen
   write(*,1) filen
   open(unit=jprt,file=filen)
-
   !
   ! spectrum file
   !
@@ -70,16 +63,13 @@ program rcvvaug
   open(unit=jspect,file=filen)
 
   ! ******************************
-
   read(in,2) title
   write(*,2) title
-
   !
   ! spectrometer resolution (fwhm in eV)
   !
   read(in,*) hws
   write(*,*) hws
-
   !
   ! valence band lifetime broadening (fwhm in eV)
   ! (DOS will be broadened before convolution,
@@ -88,31 +78,26 @@ program rcvvaug
   read(in,*) hwlev
   write(*,*) hwlev
   hwlr=hwlev/efac
-
   !
   ! core hole lifetime broadening (fwhm in eV)
   !
   read(in,*) hwc
   write(*,*) hwc
-
   !
   ! two-hole final state lifetime broadening (fwhm in eV)
   !
   read(in,*) hwlf
   write(*,*) hwlf
-
   !
   ! relativistic or nonrelativistic densities of states (1/0)
   !
   read(in,*) krel
   write(*,*) krel
-
   !
-  ! shift the unbroadened spectrum downwards
+  ! Shift the unbroadened spectrum downwards
   !
   read(in,*) u
   write(*,*) u
-
   !
   ! ***********  read in matrixelements ***************
   !
@@ -183,7 +168,6 @@ program rcvvaug
       endif
 106 continue
 105 continue
-
   !
   ! ***************  read in densities of states  ***************
   !
@@ -243,9 +227,8 @@ program rcvvaug
                ' that of DOS!'
     stop
   endif
-
   !
-  !  life time broadening of DOS **********************
+  !  lifetime broadening of DOS **********************
   !
   call dosbroad(ef,nef,e,udos,hwlr,dos,lmax)
 
@@ -269,7 +252,6 @@ program rcvvaug
 
   ktot=ii
   write(6,*) ' ktot=',ktot
-
   !
   ! determine boundaries for energy loop ***************
   !
@@ -286,16 +268,13 @@ program rcvvaug
     ee=ee+de2
     e2(i)=ee
 130 continue
-
   ! index values for test output of matrix elements:
   ktest=ne2/6
-
   !
   ! start loop over final energies *********************
   !
   do 150 ie2=1,ne2
     write(6,*) ie2,(e2(ie2)+e1ryd)/2.
-
     !
     ! valence band energy boundaries for this final energy:
     !
@@ -308,7 +287,6 @@ program rcvvaug
     ! ********************************************************************
     ! interpolate matrix elements to DOS energy grid for this final energy
     ! ********************************************************************
-
     ! documentation:
     idoc=0
     if(mod(ie2,ktest).eq.0) idoc=1
@@ -339,7 +317,6 @@ program rcvvaug
 
 165   continue
 160 continue
-
     !
     ! sum up diagonal contributions and total spectrum:
     !
@@ -353,11 +330,9 @@ program rcvvaug
     ptot(ie2)=ptott
 
 150 continue
-
   !
   ! end of loop over final energies **********************************
   !
-
   !
   ! determine relative magnitudes of partial spectra:
   !
@@ -373,7 +348,6 @@ program rcvvaug
 201 continue
     psum(ii)=psumma/psumtot
 200 continue
-
   !
   ! maximum of total unbroadened spectrum:
   !
@@ -381,14 +355,13 @@ program rcvvaug
   do 205 i=1,ne2
     if(ptot(i).gt.pmax) pmax=ptot(i)
 205 continue
-
   !
   ! ordering of partial spectra according to magnitude:
   !
   call order(psum(1),ktot,iord)
 
   ! ********************************************************************
-  ! BROADENING DUE TO LIFE TIME OF CORE HOLE AND SPECTROMETER RESOLUTION
+  ! BROADENING DUE TO LIFETIME OF CORE HOLE AND SPECTROMETER RESOLUTION
   ! ********************************************************************
   ! (only the most important contributions are broadened)
 
@@ -410,9 +383,7 @@ program rcvvaug
   ! ********************************************************************
   !                      OUTPUT OF SPECTRA
   ! ********************************************************************
-
   e2maxev=e2max*efac
-
   !
   ! unbroadened spectra
   !
@@ -447,16 +418,15 @@ program rcvvaug
 10 format('   HWS=',f5.2,' eV','    HWL=',f5.2,' eV', &
           '   HWC=',f5.2,' eV','   HWLF=',f5.2,' eV')
 
-  stop ' FORTRAN stop'
+  stop ' Relativistic Core-Valence-Valence AES stop! '
 end program rcvvaug
 
 
 subroutine dosbroad(ef,nef,e,udos,hwlr,dos,lmax)
   ! ====================================================
   implicit double precision (a-h,o-z)
-
   !
-  ! life-time broadening of valence band states with Lorentzian
+  ! lifetime broadening of valence band states with Lorentzian
   ! only states below Efermi enter the integral
   ! DOS is required on an equidistant energy mesh!
   !
@@ -508,9 +478,9 @@ subroutine broad(ein,a0,n0,max0,mine1, &
                  e1,a1,ai,n1m,n1,snorm,smax,hws,hwl,hwc,u)
   ! ==============================================================
   !
-  !     interpolate to plot-grid and convolute with lorentzian
-  !     for life-time broadening of core hole + valence band holes
-  !     and gaussian spectrometer resolution
+  !     interpolate to plot-grid and convolute with Lorentzian
+  !     for lifetime broadening of core hole + valence band holes
+  !     and Gaussian spectrometer resolution
   !
   implicit double precision (a-h,o-z)
   parameter (ngc=100,nmax=500)
@@ -519,9 +489,8 @@ subroutine broad(ein,a0,n0,max0,mine1, &
   data hwc0/5.e-03/,cfac/13.606/
   data estep/0.05e0/
   data ix0/201/,pi/3.141596/
-
   !
-  !     convert from rydberg to ev:
+  !     convert from Rydberg to eV:
   !
   write(6,*) ' I am in broad'
   do i=1,max0
@@ -539,7 +508,7 @@ subroutine broad(ein,a0,n0,max0,mine1, &
   end do
 10 max=i
 
-  !udo  this next line is not in the orginal program
+  ! Udo: this next line is not in the original program
   nlst=n1
 
   if(snorm.gt.0.e0) goto 200
@@ -555,7 +524,6 @@ subroutine broad(ein,a0,n0,max0,mine1, &
   ! create nice numbers for energy:
   i0=nint(evmin/estep)
   evmin=i0*estep
-
   !
   !     set up plot-grid and determine min-energy
   !
@@ -578,7 +546,6 @@ subroutine broad(ein,a0,n0,max0,mine1, &
 40 mine1=i
 
 200 continue
-
   !
   !     interpolate
   !
@@ -606,13 +573,11 @@ subroutine broad(ein,a0,n0,max0,mine1, &
     !
     dele=(e1(nlst)-e1(i))/(e1(nlst)-e1(mine1))
     gam=(hwl*dele*dele+hwc)/2.0e0
-
     !
     !     convolute now
     !
     a1(i)=convlo(gam,ai,i,estep,mine1,n1,pi)
 90 continue
-
   !
   !     overwrite unbroadened data in ai with life-time
   !     broadened spectrum
@@ -623,14 +588,13 @@ subroutine broad(ein,a0,n0,max0,mine1, &
 
   if(hws.ne.0.) then
     !
-    !        set up gaussian convolution function
+    !        set up Gaussian convolution function
     !
     afac=-log(0.5d0)/(hws/2.0e0)**2
     bfac=sqrt(afac/pi)
     do 80 i=-ngc,ngc
       gc(i)=exp(-afac*(i*estep)**2)*bfac
 80  continue
-
     !
     !        convolute now
     !
@@ -640,9 +604,8 @@ subroutine broad(ein,a0,n0,max0,mine1, &
   endif
 
   if(snorm.gt.0.e0) goto 300
-
   !
-  !     determine maximum and set equal to 100.
+  !     determine maximum and set it equal to 100.
   !
   smax=0.e0
   do 100 i=mine1,n1
@@ -664,7 +627,6 @@ end subroutine broad
 double precision function convlo(gam,a1,ind,estep,mine1,n1,pi)
   ! ==================================================================
   implicit double precision (a-h,o-z)
-
   !
   !     do the convolution integral by trapezoidal rule
   !
@@ -686,7 +648,6 @@ end function convlo
 double precision function convgau(a1,ind,gc,ah,estep,ngc,n1)
   ! ================================================================
   implicit double precision (a-h,o-z)
-
   !
   !     do the convolution integral by trapezoidal rule
   !
@@ -725,7 +686,6 @@ subroutine matinter(crsfile,efile,nume,efile2,nume2, &
                     ifst,ilast,idoc,jprt)
   ! ========================================================
   implicit double precision (a-h,o-z)
-
   !
   ! interpolation of CVV matrix elements on DOS energy grid for
   ! a special final state energy
@@ -756,23 +716,20 @@ subroutine matinter(crsfile,efile,nume,efile2,nume2, &
   dimension ehelp(nm),chelp(nm),crs1(nm,-kml-1:kml,-kml-1:kml)
 
   write(6,*) ' In matinter'
-
   !
   ! find efile2 points immediately left and right
   ! of the actual e2 (if2l,if2r):
   !
   if2l=leftind(efile2,nume2,e2)
   if2r=iright(efile2,nume2,e2)
-
   !
   ! valence band energy range: find efile points immediately
   ! left of emin and right of emax (ifl,ifr):
   !
   ifl=leftind(efile,nume,emin)
   ifr=iright(efile,nume,emax)
-
   !
-  ! for interpolation lateron, we may have to calculate the boundary
+  ! for interpolation later on, we may have to calculate the boundary
   ! values of the crs in a different way (to understand the whole
   ! thing, draw a diagram e vs. e2)
   !
@@ -780,7 +737,6 @@ subroutine matinter(crsfile,efile,nume,efile2,nume2, &
   insright=0
   if(irange(ifl,if2r).eq.0) insleft=1
   if(irange(ifr,if2l).eq.0) insright=1
-
   !
   ! now calculate the crs's for e2 and all values of efile
   ! between ifl and ifr and store them in crs1:
@@ -839,7 +795,6 @@ subroutine matinter(crsfile,efile,nume,efile2,nume2, &
 
   if(idoc.eq.1) write(jprt,320) ifl,ifr
 320 format(' ifl,ifr: ',2i4)
-
   !
   ! get the rest of crs1:
   !
@@ -872,7 +827,6 @@ subroutine matinter(crsfile,efile,nume,efile2,nume2, &
 207 continue
 206 format(i3,f10.5,28e13.5)
   endif
-
   !
   ! now we have a function crs1 on a mesh efile and we want a function
   ! crs on a mesh e and that's all
@@ -900,7 +854,6 @@ subroutine matinter(crsfile,efile,nume,efile2,nume2, &
 210 continue
 
 220 format(' extrapolation: crs, ie=',i3,' e(ie)=',f10.5/28e13.5)
-
   !
   ! test output:
   !
@@ -928,7 +881,6 @@ subroutine lagrange(x,y,ndim,npkt,xval,yinter,iextra)
   ! =========================================================
   implicit double precision (a-h,o-z)
   dimension x(ndim),y(ndim)
-
   !
   ! Interpolation mit Komfort
   ! iextra = 0, wenn keine Extrapolation
@@ -939,9 +891,8 @@ subroutine lagrange(x,y,ndim,npkt,xval,yinter,iextra)
   iextra=0
   if(xval.lt.x(1)) iextra=-1
   if(xval.gt.x(ndim)) iextra=1
-
   !
-  ! Suche 1. Punkt rechts von xval, falls es ihn gibt:
+  ! Find the first point to the right of xval, if it exists:
   !
   igr=0
 10 igr=igr+1
@@ -950,7 +901,6 @@ subroutine lagrange(x,y,ndim,npkt,xval,yinter,iextra)
     return
   endif
   if(x(igr).lt.xval.and.igr.lt.ndim) goto 10
-
   !
   ! Bestimme 1. Punkt f. Interpolation
   !
@@ -962,11 +912,11 @@ subroutine lagrange(x,y,ndim,npkt,xval,yinter,iextra)
   if(ifst.gt.ndim-npkt+1) ifst=ndim-npkt+1
 
   !
-  ! Lasst uns interpolieren:
+  ! Let’s interpolate:
   !
   call inter(x(ifst),y(ifst),npkt,xval,yinter)
 
-  ! Und das war's dann auch schon, Leute!
+  ! And that’s it, folks!
   write(6,*) ' Out of Lagrange'
   return
 end subroutine lagrange
@@ -975,9 +925,8 @@ end subroutine lagrange
 subroutine inter(r,p,n,rs,ps)
   ! =================================
   implicit double precision (a-h,o-z)
-
   !
-  !     interpolate via lagrange
+  !     interpolate via Lagrange
   !
   dimension r(n),p(n)
   write(6,*) ' In inter'
@@ -1002,7 +951,7 @@ integer function leftind(field,ndim,value)
   ! ==============================================
   ! index of the field element immediately left of value
   ! if value is lower than field(1), 1 is returned
-  !      implict real*8 (a-h,o-z)
+  !      implicit real*8 (a-h,o-z)
   double precision field,value
   dimension field(ndim)
 
@@ -1020,7 +969,7 @@ integer function iright(field,ndim,value)
   ! =============================================
   ! index of the field element immediately right of value
   ! if value is greater than fieldhndim), ndim is returned
-  !      implict real*8 (a-h,o-z)
+  !      implicit real*8 (a-h,o-z)
   double precision field,value
   dimension field(ndim)
 
@@ -1037,8 +986,7 @@ end function iright
 double precision function simpson(fct,n,dx)
   ! ===============================================
   implicit double precision (a-h,o-z)
-
-  ! integration of fct using simpson integration
+  ! integration of fct using Simpson integration
   ! equidistant point mesh
   dimension fct(n)
   sum=0.
@@ -1061,7 +1009,6 @@ subroutine order(f,n,ior)
   ! =============================
   implicit double precision (a-h,o-z)
   dimension f(n),ior(n)
-
   !
   ! f is to be arranged in decreasing order
   !
